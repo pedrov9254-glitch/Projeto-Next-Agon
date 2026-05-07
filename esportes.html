@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravar Atividade — Next Agon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent:     #e8ff00;
+            --accent2:    #c8e000;
+            --accent-dim: rgba(232,255,0,0.10);
+            --bg:         #0a1120;
+            --card:       #111927;
+            --card2:      #19253a;
+            --border:     #1a2c42;
+            --text:       #f1f5f9;
+            --text2:      #7a90aa;
+            --text3:      #3d5068;
+            --green:      #34d399;
+            --red:        #f87171;
+            --radius:     16px;
+            --radius-sm:  10px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Barlow', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 24px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            height: 100vh;
+        }
+        .sidebar-logo {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 28px;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: var(--radius-sm);
+            cursor: pointer; background: none; border: none;
+            color: var(--text2); width: 100%; text-align: left;
+            font-size: 14px; font-weight: 500;
+            font-family: 'Barlow', sans-serif;
+            transition: all 0.18s;
+        }
+        .nav-item.active { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+        .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); color: var(--text); }
+        .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 16px; }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 32px;
+            overflow-y: auto;
+        }
+
+        /* SPORT SELECTOR */
+        .sport-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        .sport-btn {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.18s;
+            color: var(--text2);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Barlow', sans-serif;
+        }
+        .sport-btn:hover { border-color: rgba(232,255,0,0.35); color: var(--text); }
+        .sport-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+        .sport-emoji { font-size: 20px; }
+
+        /* TIMER DISPLAY */
+        .timer-wrap {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .timer-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 8px;
+        }
+        .timer-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 88px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+        .timer-value.running { color: var(--accent); }
+        .timer-value.paused  { color: var(--text2); }
+
+        /* LIVE METRICS */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 32px;
+        }
+        .metric-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--text);
+        }
+        .metric-unit {
+            font-size: 13px;
+            color: var(--text2);
+            margin-left: 2px;
+        }
+
+        /* PACE GRAPH */
+        .graph-wrap {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 32px;
+        }
+        .graph-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .graph-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text3);
+        }
+        .graph-live {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--red);
+            letter-spacing: .06em;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1.2s infinite; }
+        canvas#paceChart { display: block; width: 100% !important; height: 80px !important; }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        .ctrl-btn {
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s;
+            font-size: 26px;
+        }
+        .ctrl-start {
+            width: 88px; height: 88px;
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 30px rgba(232,255,0,0.25);
+        }
+        .ctrl-start:hover { background: var(--accent2); transform: scale(1.05); }
+        .ctrl-start:active { transform: scale(0.97); }
+        .ctrl-stop {
+            width: 64px; height: 64px;
+            background: var(--card2);
+            border: 1.5px solid var(--border);
+            color: var(--red);
+        }
+        .ctrl-stop:hover { background: rgba(248,113,113,0.1); border-color: var(--red); }
+        .ctrl-lap {
+            width: 64px; height: 64px;
+            background: var(--card2);
+            border: 1.5px solid var(--border);
+            color: var(--text2);
+        }
+        .ctrl-lap:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+
+        /* LAPS */
+        .laps-wrap {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .laps-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text3);
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .lap-row {
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(26,44,66,0.4);
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+        .lap-row:last-child { border-bottom: none; }
+        .lap-num {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--text3);
+        }
+        .lap-time { font-weight: 600; color: var(--text); }
+        .lap-dist { color: var(--text2); }
+        .lap-pace { color: var(--accent); font-weight: 600; }
+        .lap-row.best-lap .lap-pace { color: var(--green); }
+        .best-tag {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            background: rgba(52,211,153,0.12);
+            color: var(--green);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        /* SAVE MODAL */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(5,10,20,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 92vw; max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.25s;
+        }
+        .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+        .modal-head {
+            background: var(--accent);
+            padding: 20px 26px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-radius: 20px 20px 0 0;
+        }
+        .modal-head h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px; font-weight: 900; color: #000;
+        }
+        .modal-close {
+            width: 34px; height: 34px;
+            background: rgba(0,0,0,0.12); border: none; border-radius: 50%;
+            font-size: 18px; color: #000; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-body { padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .sum-box {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            text-align: center;
+        }
+        .sum-label { font-size: 10px; font-weight: 700; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); margin-bottom:6px; }
+        .sum-value { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; color:var(--text); }
+        .sum-unit  { font-size:12px; color:var(--text2); margin-left:2px; }
+
+        .field-label { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); margin-bottom:6px; }
+        .field-input {
+            width:100%; background:var(--card2); border:1.5px solid var(--border);
+            border-radius:var(--radius-sm); color:var(--text);
+            font-size:14px; font-family:'Barlow',sans-serif;
+            padding:10px 14px; outline:none; transition:border-color 0.18s;
+        }
+        .field-input:focus { border-color:var(--accent); }
+
+        .feel-row { display:flex; gap:8px; }
+        .feel-btn {
+            flex:1; background:var(--card2); border:1.5px solid var(--border);
+            border-radius:var(--radius-sm); padding:10px; cursor:pointer;
+            text-align:center; font-size:22px; transition:all 0.18s;
+        }
+        .feel-btn:hover { border-color:rgba(255,255,255,0.2); }
+        .feel-btn.sel   { border-color:var(--accent); background:var(--accent-dim); }
+
+        .btn-salvar {
+            background: var(--accent); color: #000;
+            border: none; padding: 15px;
+            border-radius: var(--radius-sm);
+            font-weight: 900; font-size: 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: .05em; cursor: pointer;
+            transition: all 0.18s; width: 100%;
+        }
+        .btn-salvar:hover { background: var(--accent2); }
+
+        /* SAVED STATE */
+        .saved-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            gap: 16px;
+        }
+        .saved-icon { font-size: 56px; }
+        .saved-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 28px; font-weight: 900;
+            color: var(--accent);
+        }
+        .saved-sub { font-size: 14px; color: var(--text2); }
+        .btn-nova {
+            background: var(--card2); color: var(--text);
+            border: 1.5px solid var(--border);
+            padding: 12px 28px; border-radius: var(--radius-sm);
+            font-weight: 700; font-size: 14px;
+            font-family: 'Barlow', sans-serif;
+            cursor: pointer; transition: all 0.18s; margin-top: 8px;
+        }
+        .btn-nova:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 28px; right: 28px;
+            background: var(--card2); border: 1px solid var(--border);
+            color: var(--text); padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 13px; font-weight: 500;
+            display: flex; align-items: center; gap: 8px;
+            opacity: 0; transform: translateY(10px);
+            transition: all 0.25s; z-index: 3000; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+
+        /* HISTORY */
+        .history-empty {
+            text-align: center; padding: 36px 20px; color: var(--text3);
+            font-size: 14px; background: var(--card);
+            border: 1px dashed var(--border); border-radius: var(--radius);
+        }
+        .history-empty .he-icon { font-size: 36px; margin-bottom: 10px; }
+        .h-item {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 16px 20px; margin-bottom: 10px;
+            display: grid; grid-template-columns: auto 1fr auto;
+            gap: 14px; align-items: center; transition: border-color .18s;
+        }
+        .h-item:hover { border-color: #2a4060; }
+        .h-sport-icon {
+            width: 44px; height: 44px; border-radius: var(--radius-sm);
+            background: var(--accent-dim); border: 1px solid rgba(232,255,0,.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+        .h-info-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .h-info-sub   { font-size: 12px; color: var(--text3); }
+        .h-stats      { display: flex; gap: 20px; align-items: center; flex-shrink: 0; }
+        .h-stat       { text-align: center; }
+        .h-stat-val   { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); }
+        .h-stat-lbl   { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-top: 1px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-dot"></div>NEXT AGON</div>
+    <nav class="sidebar-nav">
+        <button class="nav-item" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+        <button class="nav-item active">⏺ Gravar</button>
+        <button class="nav-item" onclick="location.href='profissionais.html'">👤 Profissionais</button>
+        <button class="nav-item" onclick="location.href='academia.html'">🏛️ Academia</button>
+        <button class="nav-item" onclick="location.href='chat.html'">💬 Chat</button>
+    </nav>
+    <!-- Botão de perfil fixo no canto inferior esquerdo -->
+    <div class="sidebar-profile">
+        <button class="sidebar-profile-btn" onclick="openPanel()" aria-label="Abrir perfil" title="Meu Perfil">👤</button>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- Sport selector -->
+    <div class="sport-grid" id="sportGrid">
+        <button class="sport-btn active" onclick="setSport(this,'🏃','Corrida','corrida')">
+            <span class="sport-emoji">🏃</span> Corrida
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🚴','Ciclismo','ciclismo')">
+            <span class="sport-emoji">🚴</span> Ciclismo
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🏊','Natação','natacao')">
+            <span class="sport-emoji">🏊</span> Natação
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🥊','Muay Thai','muaythai')">
+            <span class="sport-emoji">🥊</span> Muay Thai
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🏋️','Musculação','musculacao')">
+            <span class="sport-emoji">🏋️</span> Musculação
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'⚽','Futebol','futebol')">
+            <span class="sport-emoji">⚽</span> Futebol
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🏋️‍♀️','CrossFit','crossfit')">
+            <span class="sport-emoji">🏋️‍♀️</span> CrossFit
+        </button>
+        <button class="sport-btn" onclick="setSport(this,'🧘','Yoga','yoga')">
+            <span class="sport-emoji">🧘</span> Yoga
+        </button>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-wrap">
+        <div class="timer-label">Tempo de atividade</div>
+        <div class="timer-value" id="timerDisplay">00:00:00</div>
+    </div>
+
+    <!-- Live metrics -->
+    <div class="metrics-row" id="metricsRow">
+        <div class="metric-box">
+            <div class="metric-label">Distância</div>
+            <div class="metric-value" id="mDist">0.00<span class="metric-unit">km</span></div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label" id="mPaceLabel">Ritmo</div>
+            <div class="metric-value" id="mPace">--<span class="metric-unit" id="mPaceUnit">/km</span></div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Frequência Card.</div>
+            <div class="metric-value" id="mHR">--<span class="metric-unit">bpm</span></div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Calorias</div>
+            <div class="metric-value" id="mCal">0<span class="metric-unit">kcal</span></div>
+        </div>
+    </div>
+
+    <!-- Pace graph -->
+    <div class="graph-wrap">
+        <div class="graph-header">
+            <span class="graph-title" id="graphTitle">Ritmo (min/km)</span>
+            <span class="graph-live" id="graphLive" style="display:none;">
+                <span class="live-dot"></span> AO VIVO
+            </span>
+        </div>
+        <canvas id="paceChart"></canvas>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="ctrl-btn ctrl-lap" id="btnLap" onclick="recordLap()" title="Volta" style="display:none;">🔄</button>
+        <button class="ctrl-btn ctrl-start" id="btnStart" onclick="toggleStartPause()">▶</button>
+        <button class="ctrl-btn ctrl-stop"  id="btnStop"  onclick="stopActivity()" style="display:none;" title="Parar">⏹</button>
+    </div>
+
+    <!-- Laps -->
+    <div class="laps-wrap" id="lapsWrap" style="display:none; max-width:720px; width:100%;">
+        <div class="laps-header">
+            <span>#</span><span>Tempo</span><span>Distância</span><span>Ritmo</span>
+        </div>
+        <div id="lapsList"></div>
+    </div>
+
+    <!-- HISTÓRICO DE ATIVIDADES -->
+    <div style="width:100%;max-width:720px;margin-top:40px;margin-bottom:48px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);">Histórico de Atividades</div>
+            <button onclick="clearHistory()" id="btnClearHistory" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;font-family:'Barlow',sans-serif;cursor:pointer;padding:4px 8px;border-radius:6px;transition:all .18s;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">&#128465; Limpar tudo</button>
+        </div>
+        <div id="historyList"></div>
+    </div>
+
+</main>
+
+<!-- SAVE MODAL -->
+<div class="modal-overlay" id="saveModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>⚡ Salvar Atividade</h2>
+            <button class="modal-close" onclick="closeSaveModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+
+            <div class="summary-stats">
+                <div class="sum-box">
+                    <div class="sum-label">Duração</div>
+                    <div class="sum-value" id="sumDur">--</div>
+                </div>
+                <div class="sum-box">
+                    <div class="sum-label">Distância</div>
+                    <div class="sum-value" id="sumDist">--<span class="sum-unit">km</span></div>
+                </div>
+                <div class="sum-box">
+                    <div class="sum-label">Ritmo Médio</div>
+                    <div class="sum-value" id="sumPace">--</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="field-label">Título</div>
+                <input class="field-input" id="saveTitle" type="text" placeholder="Ex: Corrida matinal no parque">
+            </div>
+
+            <div>
+                <div class="field-label">Descrição (opcional)</div>
+                <textarea class="field-input" id="saveDesc" rows="2" placeholder="Como foi o treino?" style="resize:none;"></textarea>
+            </div>
+
+            <div>
+                <div class="field-label">Como você se sentiu?</div>
+                <div class="feel-row">
+                    <button class="feel-btn" onclick="setFeel(this,'😮‍💨')" title="Arrasado">😮‍💨</button>
+                    <button class="feel-btn" onclick="setFeel(this,'😐')" title="Normal">😐</button>
+                    <button class="feel-btn sel" onclick="setFeel(this,'💪')" title="Bem">💪</button>
+                    <button class="feel-btn" onclick="setFeel(this,'🔥')" title="Incrível">🔥</button>
+                    <button class="feel-btn" onclick="setFeel(this,'⚡')" title="No Limite">⚡</button>
+                </div>
+            </div>
+
+            <button class="btn-salvar" onclick="saveActivity()">SALVAR ATIVIDADE</button>
+        </div>
+
+        <!-- Saved state -->
+        <div class="saved-screen" id="savedScreen">
+            <div class="saved-icon">🏅</div>
+            <div class="saved-title">Atividade Salva!</div>
+            <div class="saved-sub" id="savedSummary">Ótimo treino. Continue assim!</div>
+            <button class="btn-nova" onclick="newActivity()">+ Nova Atividade</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ── STATE ─────────────────────────────────────────────────────────
+    let state    = 'idle';   // idle | running | paused
+    let seconds  = 0;
+    let timerInt = null;
+    let dist     = 0;
+    let calories = 0;
+    let laps     = [];
+    let lapStart = 0;
+    let paceData = [];
+    let selectedSport = { emoji: '🏃', label: 'Corrida', key: 'corrida' };
+    let selectedFeel  = '💪';
+    let hrInt    = null;
+    let hrValue  = 0;
+    let chartCtx = null;
+    let animFrame = null;
+
+    // ── SPORT ─────────────────────────────────────────────────────────
+    function setSport(btn, emoji, label, key) {
+        if (state !== 'idle') return;
+        document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedSport = { emoji, label, key };
+
+        // Adapt metric labels
+        const hasDistance = !['musculacao','yoga','muaythai'].includes(key);
+        document.getElementById('mPaceLabel').textContent = key === 'natacao' ? 'Velocidade' : key === 'ciclismo' ? 'Velocidade' : 'Ritmo';
+        document.getElementById('mPaceUnit').textContent  = key === 'ciclismo' ? 'km/h' : '/km';
+        document.getElementById('graphTitle').textContent = key === 'ciclismo' ? 'Velocidade (km/h)' : key === 'natacao' ? 'Ritmo (/100m)' : 'Ritmo (min/km)';
+        document.getElementById('mDist').innerHTML = hasDistance ? '0.00<span class="metric-unit">km</span>' : '--';
+    }
+
+    // ── TIMER ─────────────────────────────────────────────────────────
+    function fmt(s) {
+        const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+        return [h,m,ss].map(v=>String(v).padStart(2,'0')).join(':');
+    }
+    function fmtPace(sPerKm) {
+        const m = Math.floor(sPerKm/60), s = Math.round(sPerKm%60);
+        return m + '\'' + String(s).padStart(2,'0') + '"';
+    }
+
+    function tick() {
+        seconds++;
+        document.getElementById('timerDisplay').textContent = fmt(seconds);
+
+        // Simulate distance growth (varies by sport)
+        const speeds = { corrida:2.8, ciclismo:8.5, natacao:1.2, muaythai:0, musculacao:0, futebol:2.5, crossfit:0.5, yoga:0 };
+        const spd = speeds[selectedSport.key] || 2.0;
+        const noise = (Math.random() - 0.4) * 0.3;
+        dist += (spd + noise) / 3600;
+        if (dist < 0) dist = 0;
+
+        // Calories (MET based rough estimate, 70kg)
+        const mets = { corrida:8, ciclismo:7, natacao:7, muaythai:10, musculacao:5, futebol:8, crossfit:9, yoga:3 };
+        calories += ((mets[selectedSport.key] || 6) * 70 / 3600) / 60;
+
+        // Heart rate simulation
+        if (hrValue === 0) hrValue = 62;
+        const targetHR = { corrida:155, ciclismo:140, natacao:135, muaythai:160, musculacao:125, futebol:150, crossfit:162, yoga:95 };
+        const target = targetHR[selectedSport.key] || 140;
+        hrValue += (target - hrValue) * 0.008 + (Math.random() - 0.5) * 2;
+        hrValue = Math.min(Math.max(hrValue, 55), 185);
+
+        // Pace
+        const sPerKm = dist > 0 ? seconds / dist : 0;
+        const paceStr = dist > 0.05 ? fmtPace(sPerKm) : '--';
+        const velKmh  = dist > 0 ? (dist / (seconds/3600)).toFixed(1) : '--';
+
+        // Update UI
+        const hasDistance = !['musculacao','yoga','muaythai'].includes(selectedSport.key);
+        if (hasDistance) document.getElementById('mDist').innerHTML = dist.toFixed(2) + '<span class="metric-unit">km</span>';
+        const isSpeed = ['ciclismo'].includes(selectedSport.key);
+        document.getElementById('mPace').innerHTML = isSpeed ? velKmh + '<span class="metric-unit">km/h</span>' : paceStr + '<span class="metric-unit">/km</span>';
+        document.getElementById('mHR').innerHTML   = Math.round(hrValue) + '<span class="metric-unit">bpm</span>';
+        document.getElementById('mCal').innerHTML  = Math.round(calories) + '<span class="metric-unit">kcal</span>';
+
+        // Pace graph data (every 5s)
+        if (seconds % 5 === 0) {
+            const val = isSpeed ? parseFloat(velKmh) : (dist > 0.05 ? sPerKm/60 : null);
+            if (val !== null) {
+                paceData.push(val);
+                if (paceData.length > 60) paceData.shift();
+                drawChart();
+            }
+        }
+    }
+
+    // ── CHART ─────────────────────────────────────────────────────────
+    function initChart() {
+        const canvas = document.getElementById('paceChart');
+        chartCtx = canvas.getContext('2d');
+        canvas.width  = canvas.offsetWidth;
+        canvas.height = 80;
+        drawChart();
+    }
+
+    function drawChart() {
+        if (!chartCtx || paceData.length < 2) return;
+        const W = chartCtx.canvas.width, H = chartCtx.canvas.height;
+        chartCtx.clearRect(0, 0, W, H);
+
+        const min = Math.min(...paceData);
+        const max = Math.max(...paceData);
+        const range = max - min || 1;
+        const pad = 4;
+
+        const pts = paceData.map((v, i) => ({
+            x: pad + (i / (paceData.length - 1)) * (W - pad*2),
+            y: pad + (1 - (v - min) / range) * (H - pad*2)
+        }));
+
+        // Area fill
+        const grad = chartCtx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, 'rgba(232,255,0,0.18)');
+        grad.addColorStop(1, 'rgba(232,255,0,0.01)');
+        chartCtx.beginPath();
+        chartCtx.moveTo(pts[0].x, H);
+        pts.forEach(p => chartCtx.lineTo(p.x, p.y));
+        chartCtx.lineTo(pts[pts.length-1].x, H);
+        chartCtx.closePath();
+        chartCtx.fillStyle = grad;
+        chartCtx.fill();
+
+        // Line
+        chartCtx.beginPath();
+        chartCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+            const cx = (pts[i-1].x + pts[i].x) / 2;
+            chartCtx.bezierCurveTo(cx, pts[i-1].y, cx, pts[i].y, pts[i].x, pts[i].y);
+        }
+        chartCtx.strokeStyle = '#e8ff00';
+        chartCtx.lineWidth = 2;
+        chartCtx.stroke();
+
+        // Last point dot
+        const last = pts[pts.length-1];
+        chartCtx.beginPath();
+        chartCtx.arc(last.x, last.y, 4, 0, Math.PI*2);
+        chartCtx.fillStyle = '#e8ff00';
+        chartCtx.fill();
+    }
+
+    // ── CONTROLS ──────────────────────────────────────────────────────
+    function toggleStartPause() {
+        if (state === 'idle' || state === 'paused') {
+            state = 'running';
+            timerInt = setInterval(tick, 1000);
+            document.getElementById('timerDisplay').classList.add('running');
+            document.getElementById('timerDisplay').classList.remove('paused');
+            document.getElementById('btnStart').textContent = '⏸';
+            document.getElementById('btnStop').style.display  = 'flex';
+            document.getElementById('btnLap').style.display   = 'flex';
+            document.getElementById('graphLive').style.display = 'flex';
+            document.querySelectorAll('.sport-btn').forEach(b => b.disabled = true);
+            if (!chartCtx) initChart();
+
+        } else if (state === 'running') {
+            state = 'paused';
+            clearInterval(timerInt);
+            document.getElementById('timerDisplay').classList.remove('running');
+            document.getElementById('timerDisplay').classList.add('paused');
+            document.getElementById('btnStart').textContent = '▶';
+            document.getElementById('graphLive').style.display = 'none';
+            showToast('⏸ Atividade pausada');
+        }
+    }
+
+    function stopActivity() {
+        if (state === 'idle') return;
+        clearInterval(timerInt);
+        state = 'stopped';
+        document.getElementById('graphLive').style.display = 'none';
+
+        // Populate modal
+        document.getElementById('sumDur').textContent  = fmt(seconds);
+        document.getElementById('sumDist').innerHTML   = dist.toFixed(2) + '<span class="sum-unit">km</span>';
+        const sPerKm = dist > 0 ? seconds / dist : 0;
+        document.getElementById('sumPace').textContent = dist > 0.05 ? fmtPace(sPerKm) : '--';
+        document.getElementById('saveTitle').value     = selectedSport.emoji + ' ' + selectedSport.label + ' — ' + new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+
+        document.getElementById('modalBody').style.display = 'flex';
+        document.getElementById('savedScreen').style.display = 'none';
+        document.getElementById('saveModal').classList.add('open');
+    }
+
+    // ── LAPS ──────────────────────────────────────────────────────────
+    function recordLap() {
+        if (state !== 'running') return;
+        const lapTime = seconds - lapStart;
+        const lapDist = laps.length === 0 ? dist : dist - laps.reduce((a,l)=>a+l.dist,0);
+        const lapPace = lapDist > 0 ? fmtPace(lapTime / lapDist) : '--';
+
+        laps.push({ num: laps.length+1, time: fmt(lapTime), dist: lapDist, pace: lapPace, sPerKm: lapDist > 0 ? lapTime/lapDist : 9999 });
+        lapStart = seconds;
+
+        const bestLap = laps.reduce((a,b) => a.sPerKm < b.sPerKm ? a : b, laps[0]);
+        renderLaps(bestLap.num);
+        document.getElementById('lapsWrap').style.display = 'block';
+        showToast('🔄 Volta ' + laps.length + ' registrada!');
+    }
+
+    function renderLaps(bestNum) {
+        document.getElementById('lapsList').innerHTML = [...laps].reverse().map(l => `
+        <div class="lap-row ${l.num === bestNum ? 'best-lap' : ''}">
+            <span class="lap-num">${l.num}</span>
+            <span class="lap-time">${l.time}</span>
+            <span class="lap-dist">${l.dist.toFixed(2)} km</span>
+            <span class="lap-pace">${l.pace}${l.num === bestNum ? '<span class="best-tag">MELHOR</span>' : ''}</span>
+        </div>`).join('');
+    }
+
+    // ── MODAL ─────────────────────────────────────────────────────────
+    function closeSaveModal() {
+        document.getElementById('saveModal').classList.remove('open');
+    }
+
+    function setFeel(btn, emoji) {
+        document.querySelectorAll('.feel-btn').forEach(b => b.classList.remove('sel'));
+        btn.classList.add('sel');
+        selectedFeel = emoji;
+    }
+
+    function saveActivity() {
+        const title = document.getElementById('saveTitle').value.trim();
+        if (!title) { showToast('⚠️ Adicione um título'); return; }
+
+        const saved = JSON.parse(localStorage.getItem('na_atividades') || '[]');
+        saved.unshift({
+            id: Date.now(),
+            sport: selectedSport,
+            title,
+            desc: document.getElementById('saveDesc').value.trim(),
+            feel: selectedFeel,
+            duration: fmt(seconds),
+            dist: dist.toFixed(2),
+            calories: Math.round(calories),
+            laps: laps,
+            date: new Date().toISOString()
+        });
+        localStorage.setItem('na_atividades', JSON.stringify(saved));
+        renderHistory();
+
+        const km = parseFloat(dist.toFixed(2));
+        const kStr = km > 0 ? km + ' km em ' + fmt(seconds) + '.' : fmt(seconds) + ' de treino.';
+        document.getElementById('savedSummary').textContent = selectedSport.emoji + ' ' + kStr + ' Continue assim!';
+        document.getElementById('modalBody').style.display  = 'none';
+        document.getElementById('savedScreen').style.display = 'flex';
+    }
+
+    function newActivity() {
+        document.getElementById('saveModal').classList.remove('open');
+        // Reset everything
+        seconds = 0; dist = 0; calories = 0; laps = []; lapStart = 0;
+        paceData = []; hrValue = 0; state = 'idle';
+        document.getElementById('timerDisplay').textContent = '00:00:00';
+        document.getElementById('timerDisplay').classList.remove('running','paused');
+        document.getElementById('btnStart').textContent = '▶';
+        document.getElementById('btnStop').style.display  = 'none';
+        document.getElementById('btnLap').style.display   = 'none';
+        document.getElementById('lapsWrap').style.display = 'none';
+        document.getElementById('lapsList').innerHTML = '';
+        document.getElementById('mDist').innerHTML = '0.00<span class="metric-unit">km</span>';
+        document.getElementById('mPace').innerHTML = '--<span class="metric-unit">/km</span>';
+        document.getElementById('mHR').innerHTML   = '--<span class="metric-unit">bpm</span>';
+        document.getElementById('mCal').innerHTML  = '0<span class="metric-unit">kcal</span>';
+        document.querySelectorAll('.sport-btn').forEach(b => b.disabled = false);
+        if (chartCtx) chartCtx.clearRect(0, 0, chartCtx.canvas.width, chartCtx.canvas.height);
+        showToast('✅ Pronto para nova atividade!');
+    }
+
+    // ── TOAST ─────────────────────────────────────────────────────────
+    let toastT;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+
+    // ── HISTORY ───────────────────────────────────────────────────────
+    function renderHistory() {
+        const saved = JSON.parse(localStorage.getItem('na_atividades') || '[]');
+        const list = document.getElementById('historyList');
+        const btnClear = document.getElementById('btnClearHistory');
+
+        if (saved.length === 0) {
+            list.innerHTML = '<div class="history-empty"><div class="he-icon">📋</div>Nenhuma atividade registrada ainda.<br>Pressione play para começar!</div>';
+            btnClear.style.display = 'none';
+            return;
+        }
+
+        btnClear.style.display = 'inline-block';
+        list.innerHTML = saved.map(a => {
+            const dateObj = new Date(a.date);
+            const dateStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            const km = parseFloat(a.dist) > 0 ? a.dist : null;
+            return `<div class="h-item">
+                <div class="h-sport-icon">${a.sport.emoji}</div>
+                <div style="min-width:0;">
+                    <div class="h-info-title">${a.title}</div>
+                    <div class="h-info-sub">${dateStr}</div>
+                </div>
+                <div class="h-stats">
+                    <div class="h-stat">
+                        <div class="h-stat-val">${a.duration}</div>
+                        <div class="h-stat-lbl">Duração</div>
+                    </div>
+                    ${km ? `<div class="h-stat"><div class="h-stat-val">${a.dist}<span style="font-size:12px;color:var(--text2);margin-left:2px;">km</span></div><div class="h-stat-lbl">Distância</div></div>` : ''}
+                    <div class="h-stat">
+                        <div class="h-stat-val">${a.calories}<span style="font-size:12px;color:var(--text2);margin-left:2px;">kcal</span></div>
+                        <div class="h-stat-lbl">Calorias</div>
+                    </div>
+                    <div style="font-size:22px;margin-left:4px;" title="${a.feel}">${a.feel}</div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function clearHistory() {
+        if (!confirm('Apagar todo o histórico de atividades?')) return;
+        localStorage.removeItem('na_atividades');
+        renderHistory();
+    }
+
+    // Init on load
+    renderHistory();
+
+    // Resize chart on window resize
+    window.addEventListener('resize', () => {
+        if (!chartCtx) return;
+        const canvas = document.getElementById('paceChart');
+        canvas.width = canvas.offsetWidth;
+        drawChart();
+    });
+</script>
+<!-- ── Sobreposição ───────────────────────────────────────── -->
+<div id="panel-overlay" onclick="closePanel()" style="position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(3px);z-index:999;opacity:0;pointer-events:none;transition:opacity .3s;"></div>
+
+<!-- ── Painel de Perfil deslizante ───────────────────────── -->
+<aside id="profile-panel" aria-label="Painel de perfil" role="dialog" style="position:fixed;top:0;right:0;width:360px;height:100vh;background:var(--bg);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);z-index:1000;overflow-y:auto;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 22px 0;">
+        <h2 style="font-size:18px;font-weight:700;">Meu Perfil</h2>
+        <button onclick="closePanel()" style="background:var(--card2);border:1px solid var(--border);color:var(--text2);width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;" aria-label="Fechar">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:24px 22px 20px;border-bottom:1px solid var(--border);">
+        <div id="pp-avatar" style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 0 0 2px var(--accent-glow),0 8px 24px rgba(0,0,0,.4);">👤</div>
+        <div id="pp-nome" style="font-size:18px;font-weight:700;margin-bottom:5px;">Usuário</div>
+        <div id="pp-role" style="background:var(--accent-dim);border:1px solid rgba(232,255,0,.3);color:var(--accent);font-size:11px;font-weight:700;padding:3px 13px;border-radius:20px;margin-bottom:5px;">Next Agon</div>
+        <div id="pp-email" style="font-size:12px;color:var(--text3);"></div>
+    </div>
+    <div style="padding:16px;flex:1;">
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:700;padding:0 6px;margin:14px 0 6px;">Conta</div>
+        <div onclick="optSenha()" style="display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;color:var(--text);" onmouseover="this.style.background='var(--card2)'" onmouseout="this.style.background='var(--card)'">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(96,165,250,.12);display:flex;align-items:center;justify-content:center;font-size:17px;">🔑</div>
+            <div><div style="font-size:14px;font-weight:600;">Trocar Senha</div><div style="font-size:11px;color:var(--text3);">Altere sua senha de acesso</div></div>
+            <span style="color:var(--text3);margin-left:auto;">›</span>
+        </div>
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:700;padding:0 6px;margin:14px 0 6px;">Preferências</div>
+        <div onclick="optTema()" style="display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;color:var(--text);" onmouseover="this.style.background='var(--card2)'" onmouseout="this.style.background='var(--card)'">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(100,116,139,.12);display:flex;align-items:center;justify-content:center;font-size:17px;">🌗</div>
+            <div><div style="font-size:14px;font-weight:600;">Alterar Tema</div><div style="font-size:11px;color:var(--text3);" id="tema-sub">Escuro ativo</div></div>
+            <span style="color:var(--text3);margin-left:auto;">›</span>
+        </div>
+    </div>
+    <div style="padding:16px;">
+        <button onclick="optSair()" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:var(--red);padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">🚪 Sair da Conta</button>
+        <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px;">Next Agon v1.0</div>
+    </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastIcon">✅</span><span id="toastMsg"></span></div>
+
+<script>
+    function openPanel(){document.getElementById('profile-panel').style.transform='translateX(0)';var o=document.getElementById('panel-overlay');o.style.opacity='1';o.style.pointerEvents='all';}
+    function closePanel(){document.getElementById('profile-panel').style.transform='translateX(100%)';var o=document.getElementById('panel-overlay');o.style.opacity='0';o.style.pointerEvents='none';}
+    let _tEsc=true;
+    function optTema(){_tEsc=!_tEsc;var r=document.documentElement;r.style.setProperty('--bg',_tEsc?'#0a1120':'#f0f4f8');r.style.setProperty('--card',_tEsc?'#111927':'#ffffff');r.style.setProperty('--text',_tEsc?'#f1f5f9':'#0a1120');var s=document.getElementById('tema-sub');if(s)s.textContent=_tEsc?'Escuro ativo':'Claro ativo';}
+    function optSenha(){var n=prompt('Nova senha (mín. 6 caracteres):');if(!n)return;if(n.length<6){alert('Senha muito curta');return;}alert('Senha alterada com sucesso!');}
+    function optSair(){if(confirm('Deseja sair da conta?')){sessionStorage.removeItem('naUser');sessionStorage.removeItem('naPerms');window.location.href='index.html?';}}
+    let _tt=null;
+    function showToast(icon,msg){var t=document.getElementById('toast');if(!t)return;document.getElementById('toastIcon').textContent=icon;document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('show')},2600);}
+</script>
+</body>
+</html>
